@@ -170,6 +170,8 @@ impl RedisBackend {
         {
             static TLS_PROVIDER: std::sync::Once = std::sync::Once::new();
             TLS_PROVIDER.call_once(|| {
+                // Deprecated only for its lack of post-quantum key exchange; ring is the enabled provider.
+                #[allow(deprecated)]
                 let _ = rustls::crypto::ring::default_provider().install_default();
             });
         }
