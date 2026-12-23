@@ -1,6 +1,6 @@
 [package]
 name = "mcpg-plugin-cluster-redis"
-version = "0.1.12"
+version = "0.1.13"
 license = "BUSL-1.1"
 edition = "2024"
 description = "Redis cluster_backend plugin for MCPG gateway (dev.mcpg.cluster.redis)"
@@ -9,9 +9,9 @@ description = "Redis cluster_backend plugin for MCPG gateway (dev.mcpg.cluster.r
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-mcpg-plugin-protocol = { git = "https://github.com/mcpg-dev/mcpg-plugin-protocol", tag = "v0.1.0-rc.24", version = "=0.1.0-rc.24" }
-mcpg-cluster-api = { git = "https://github.com/mcpg-dev/mcpg-cluster-api", tag = "v0.1.0-rc.24", version = "=0.1.0-rc.24" }
-mcpg-plugin-sdk = { git = "https://github.com/mcpg-dev/mcpg-plugin-sdk", tag = "v0.1.0-rc.31", version = "=0.1.0-rc.31", features = ["cluster-forward"] }
+mcpg-plugin-protocol = { git = "https://github.com/mcpg-dev/mcpg-plugin-protocol", tag = "v0.1.0-rc.26", version = "=0.1.0-rc.26" }
+mcpg-cluster-api = { git = "https://github.com/mcpg-dev/mcpg-cluster-api", tag = "v0.1.0-rc.26", version = "=0.1.0-rc.26" }
+mcpg-plugin-sdk = { git = "https://github.com/mcpg-dev/mcpg-plugin-sdk", tag = "v0.1.0-rc.33", version = "=0.1.0-rc.33", features = ["cluster-forward"] }
 async-trait = "0.1"
 bytes = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
@@ -21,7 +21,7 @@ redis = { version = "0.27", features = ["tokio-comp", "connection-manager", "tok
 # linkage unit: the workspace graph compiles rustls with both `ring` and
 # `aws-lc-rs`, so rustls refuses to auto-pick and panics on first use — and a
 # cdylib's rustls statics are its own, so the host binary's install can't help.
-rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 thiserror = "2.0"
