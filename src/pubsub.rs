@@ -89,12 +89,10 @@ pub(crate) async fn subscribe_async(
         })?;
 
     let (tx, rx) = tokio::sync::mpsc::channel::<PublishedMessage>(buffer);
-    tokio::spawn(async move {
+    let receiver = tx.clone();
+    let forward = async move {
         let mut current = Some(pubsub);
         loop {
-            if tx.is_closed() {
-                break;
-            }
             // Take the current pubsub connection (re-establishing
             // it if we lost it on the previous iteration).
             let mut conn = match current.take() {
@@ -114,15 +112,8 @@ pub(crate) async fn subscribe_async(
                 },
             };
             let mut stream = conn.on_message();
-            loop {
-                if tx.is_closed() {
-                    return;
-                }
-                let Some(msg) = stream.next().await else {
-                    // Stream ended — connection went away. Drop it
-                    // and reconnect.
-                    break;
-                };
+            // The stream ends when the connection goes away.
+            while let Some(msg) = stream.next().await {
                 let raw: Vec<u8> = msg.get_payload_bytes().to_vec();
                 let (msg_rk, payload) = match envelope::decode(&raw) {
                     Ok(pair) => pair,
@@ -157,6 +148,14 @@ pub(crate) async fn subscribe_async(
             // current is None at this point so the outer loop will
             // reconnect on its next iteration.
             sleep(crate::jittered(Duration::from_secs(5))).await;
+        }
+    };
+    // A channel can stay without a message for ever, so the end of the
+    // receiver must stop the wait for one. That closes the connection.
+    tokio::spawn(async move {
+        tokio::select! {
+            () = receiver.closed() => {}
+            () = forward => {}
         }
     });
     Ok(Box::pin(tokio_stream::wrappers::ReceiverStream::new(rx)))

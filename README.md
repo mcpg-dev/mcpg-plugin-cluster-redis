@@ -32,6 +32,11 @@ cluster the gateway.
   `kv_index` in its registration), listings scan the keyspace as before; the
   lock holder backfills the index once no such peer has been seen for
   `peer_ttl_ms`.
+- Opens one connection for the commands and one for each channel that somebody
+  listens to: four for the gateway itself, and one for each open
+  `subscriptions/listen` stream of a client. A connection closes when its
+  listener ends. Plan `maxclients` of the Redis server for the open streams of
+  all replicas.
 - Declares `provides: [cache, kv]`, so gateway capabilities that need a shared
   cache or key/value store inherit those primitives without further wiring;
   capability buses inherit its `pub_sub()` accessor the same way.
